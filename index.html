@@ -281,7 +281,7 @@
 
     <section id="setup" class="panel">
       <h2 style="color: var(--secondary); margin-bottom: 8px; font-size: 1.5rem;">Осмелишься сыграть?</h2>
-      <p class="hint">Это игра для взрослых 18+.<br>Убедитесь, что все участники готовы к пикантным вопросам и заданиям.</p>
+      <p class="hint">Устройтесь поудобнее. Будет жарко.</p>
       <button class="btn" onclick="startGame()" style="margin-top: 10px;">Начать игру</button>
     </section>
 
@@ -309,12 +309,11 @@
       <h2>Правила и Безопасность</h2>
       <p style="margin-bottom:10px; font-weight:bold; color:var(--secondary);">⚠️ 18+ Внимание!</p>
       <ul>
-        <li>Игра содержит откровенные вопросы и пикантные задания. Убедитесь, что все участники старше 18 лет и согласны играть.</li>
-        <li><strong>Как продолжать:</strong> После ответа нажмите на смайлик — и сразу выпадет новая карточка.</li>
-        <li><strong>Кнопка «Накалилось»:</strong> Если стало слишком горячо — нажимайте! Пойдёт пар, но игра не остановится. Это просто атмосфера.</li>
+        <li>Игра содержит откровенные вопросы и пикантные задания.</li>
+        <li><strong>Как продолжать:</strong> После ответа нажмите на смайлик — ход перейдёт дальше, и сразу выпадет новая карточка.</li>
         <li><strong>Согласие:</strong> Выполняйте задания только по обоюдному согласию.</li>
       </ul>
-      <p class="hint" style="text-align:center;">Берегите себя и уважайте границы друг друга!</p>
+      <p class="hint" style="text-align:center;">Играйте смело. Остальное — по обоюдному желанию.</p>
     </div>
   </div>
 
@@ -482,7 +481,7 @@
       waitingForContinue = true;
 
       coinIcon.classList.add('clickable');
-      coinHint.textContent = 'Нажми на смайлик, когда закончишь';
+      coinHint.textContent = 'Для продолжения нажми на смайлик';
       coinIcon.onclick = continueGame;
     }
 
