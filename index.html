@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Правда или Наказание 18+</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --primary: #e63946;
+      --secondary: #f4a261;
+      --text: #f1faee;
+      --text-muted: #a8dadc;
+      --shadow: 0 8px 24px rgba(230, 57, 70, 0.2);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 10%, #2a080d 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    #app {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(230, 57, 70, 0.5);
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: var(--shadow);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn:hover { background: #c1121f; transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      box-shadow: none;
+      border: 1px solid #333;
+    }
+    .btn-ghost:hover { background: #333; color: #fff; }
+    .btn-small { padding: 8px 16px; font-size: 0.8rem; }
+
+    .btn-hot {
+      background: linear-gradient(145deg, #ff6b35, #f72585);
+      animation: hotBtnPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes hotBtnPulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4); }
+      50% { box-shadow: 0 8px 32px rgba(247, 37, 133, 0.8); }
+    }
+    
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid #333;
+      text-align: center;
+    }
+    
+    #setup { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+    .hint { font-size: 0.9rem; color: #888; line-height: 1.5; }
+    
+    #game { display: none; flex-direction: column; gap: 16px; }
+    #game.active { display: flex; }
+
+    .coin-area {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #1f1f1f, #151515);
+      border-radius: var(--radius);
+      border: 1px solid #333;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .coin {
+      font-size: 4rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      transition: transform 0.3s ease, filter 0.3s ease;
+      user-select: none;
+    }
+
+    .coin.clickable {
+      cursor: pointer;
+      animation: coinPulse 1.6s ease-in-out infinite;
+    }
+
+    .coin.clickable:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes coinPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.4)); }
+      50% { filter: drop-shadow(0 0 24px rgba(230, 57, 70, 0.9)); }
+    }
+
+    .coin-hint {
+      font-size: 0.8rem;
+      color: var(--secondary);
+      opacity: 0.8;
+      height: 14px;
+      font-style: italic;
+      letter-spacing: 0.5px;
+    }
+    
+    .card-area {
+      background: linear-gradient(145deg, #2b1518, #1a0b0e);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 20px rgba(230, 57, 70, 0.2);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .card-area.hot {
+      border-color: #ff6b35;
+      animation: hotBorder 1.5s ease-in-out infinite;
+    }
+
+    .card-area.hot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 90%, rgba(255, 100, 0, 0.35), transparent 70%);
+      border-radius: var(--radius);
+      pointer-events: none;
+      animation: fogPulse 2.5s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .card-area.hot .card-text,
+    .card-area.hot .card-type {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 12px rgba(255, 150, 50, 0.6);
+    }
+
+    @keyframes hotBorder {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 100, 0, 0.3); }
+      50% { box-shadow: 0 0 45px rgba(255, 60, 0, 0.8); }
+    }
+
+    @keyframes fogPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    .steam {
+      position: absolute;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 2;
+      animation: steamRise 3s ease-out forwards;
+      filter: blur(1px);
+    }
+
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+      20% { opacity: 0.9; }
+      100% { opacity: 0; transform: translateY(-120px) scale(1.8); }
+    }
+    
+    .card-type {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    
+    .type-truth { color: #4cc9f0; border: 1px solid #4cc9f0; }
+    .type-punish { color: #f72585; border: 1px solid #f72585; }
+    
+    .card-text {
+      font-size: 1.3rem;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    
+    .placeholder { color: #666; font-style: italic; font-size: 1.1rem; }
+    
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      min-height: 56px;
+      align-items: center;
+    }
+    
+    #rules-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+    }
+    #rules-modal.open { display: flex; }
+    .modal-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 500px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid var(--primary);
+    }
+    .modal-content h2 { margin-bottom: 16px; color: var(--primary); text-align: center; }
+    .modal-content ul { margin: 8px 0 16px 20px; line-height: 1.6; color: #ccc; }
+    .modal-content li { margin-bottom: 8px; }
+    .modal-content .close { float: right; cursor: pointer; font-size: 1.5rem; color: var(--primary); }
+    
+    @media (max-width: 480px) {
+      h1 { font-size: 1.1rem; }
+      .card-text { font-size: 1.1rem; }
+      .card-area { padding: 24px 16px; }
+      .coin { font-size: 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>18+ Правда или Наказание</h1>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-small" onclick="openRules()">Правила</button>
+        <button class="btn btn-ghost btn-small" onclick="location.reload()">Сброс</button>
+      </div>
+    </header>
+
+    <section id="setup" class="panel">
+      <h2 style="color: var(--secondary); margin-bottom: 8px; font-size: 1.5rem;">Осмелишься сыграть?</h2>
+      <p class="hint">Это игра для взрослых 18+.<br>Убедитесь, что все участники готовы к пикантным вопросам и заданиям.</p>
+      <button class="btn" onclick="startGame()" style="margin-top: 10px;">Начать игру</button>
+    </section>
+
+    <section id="game">
+      <div class="coin-area">
+        <div class="coin" id="coin-icon">🪙</div>
+        <div class="coin-hint" id="coin-hint"></div>
+        <button class="btn" id="flip-btn" onclick="flipCoin()" style="margin-top:8px;">Бросить фишку</button>
+      </div>
+
+      <div class="card-area" id="card-area">
+        <div class="card-type" id="card-type" style="display:none;"></div>
+        <div class="card-text placeholder" id="card-text">Нажмите «Бросить фишку», чтобы узнать свою судьбу...</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-hot" id="hot-btn" onclick="makeHot()" style="display:none;">🥵 Накалилось</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="rules-modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeRules()">✕</span>
+      <h2>Правила и Безопасность</h2>
+      <p style="margin-bottom:10px; font-weight:bold; color:var(--secondary);">⚠️ 18+ Внимание!</p>
+      <ul>
+        <li>Игра содержит откровенные вопросы и пикантные задания. Убедитесь, что все участники старше 18 лет и согласны играть.</li>
+        <li><strong>Как продолжать:</strong> После ответа нажмите на смайлик — и сразу выпадет новая карточка.</li>
+        <li><strong>Кнопка «Накалилось»:</strong> Если стало слишком горячо — нажимайте! Пойдёт пар, но игра не остановится. Это просто атмосфера.</li>
+        <li><strong>Согласие:</strong> Выполняйте задания только по обоюдному согласию.</li>
+      </ul>
+      <p class="hint" style="text-align:center;">Берегите себя и уважайте границы друг друга!</p>
+    </div>
+  </div>
+
+  <script>
+    const truthCards = [
+      "Какую часть своего тела ты хотел(а) бы изменить с помощью пластической операции?",
+      "Какое у тебя самое смелое сексуальное желание?",
+      "Ты можешь простить измену?",
+      "Какое самое откровенное (пошлое) сообщение ты когда-либо отправлял(а) или получал(а)?",
+      "Самая неловкая ситуация, в которую ты попадал(а)?",
+      "Ты когда-нибудь выходил(а) из дома без белья?",
+      "О какой фантазии ты никогда не рассказывал(а) партнёру?",
+      "В каком самом странном месте ты занимался(ась) сексом?",
+      "Ты когда-нибудь симулировал(а) оргазм?",
+      "Что тебя заводит больше всего, но ты стесняешься об этом сказать?",
+      "Сколько человек ты целовал(а) в прошлом году?",
+      "Ты когда-нибудь подглядывал(а) за кем-то?",
+      "Какой твой самый большой секрет от родителей?",
+      "Ты когда-нибудь присылал(а) интимное фото не тому человеку, или попадал(а) в неловкую ситуацию с такими фото?",
+      "На что ты готов(а) ради большой любви?",
+      "Что бы ты сделал(а), если бы узнал(а), что человечество исчезнет через 24 часа?",
+      "Какая самая странная вещь тебя возбуждает?",
+      "Ты когда-нибудь состоял(а) в отношениях с человеком, который тебе не нравился?",
+      "Назови самую смелую интимную фантазию, которую ты хотел(а) бы однажды воплотить в жизнь.",
+      "Что ты сделал(а) самого безумного ради любви?",
+      "Какая самая грязная мысль о партнёре приходила тебе в голову в самый неподходящий момент?",
+      "Что бы ты хотел(а) сделать с партнёром прямо сейчас, если бы не было никаких ограничений и посторонних глаз?",
+      "Опиши свой самый возбуждающий эротический сон. Что в нём было?",
+      "Какая часть тела партнёра возбуждает тебя больше всего и почему?",
+      "Ты когда-нибудь занимался(ась) сексом в общественном месте? Где было страшнее всего?",
+      "Что бы ты хотел(а), чтобы партнёр сделал(а) с тобой, но боишься об этом попросить?",
+      "Какая твоя самая смелая роль в постели — доминировать или подчиняться? Почему?",
+      "Ты когда-нибудь занимался(ась) сексом по видеосвязи или отправлял(а) интимные видео?",
+      "Что бы ты сделал(а), если бы партнёр предложил(а) эксперимент с третьим человеком? Ответь максимально честно.",
+      "Как долго ты можешь обходиться без секса, прежде чем начнёшь сходить с ума?"
+    ];
+
+    const punishmentCards = [
+      "Накорми партнёра клубникой (или любым фруктом), используя только рот.",
+      "Танцуй стриптиз (или соблазнительный танец) в течение 1 минуты под музыку, которую выберет партнёр.",
+      "Завяжи партнёру глаза и медленно проведи по его/её руке или шее кубиком льда.",
+      "Проведи 2 минуты, целуя партнёра, но не в губы.",
+      "Сними с себя одну вещь одежды по выбору партнёра, не используя руки.",
+      "Дай связать себе руки шарфом (или ремнём) на 3 следующих раунда.",
+      "Сделай партнёру расслабляющий массаж плеч или спины в течение 2 минут.",
+      "Изобрази оргазм максимально громко и убедительно.",
+      "Сядь партнёру на колени и прошепчи на ухо, что именно ты хочешь с ним сделать сегодня.",
+      "Признайся в самом неловком (или смешном) моменте, который произошёл с тобой во время секса.",
+      "Поцелуй партнёра в шею, задержавшись губами на 10 секунд.",
+      "Расскажи о своей самой постыдной сексуальной фантазии.",
+      "Сделай комплимент интимной части тела партнёра, глядя ему в глаза (не касаясь).",
+      "Отправь партнёру сообщение с намёком, даже если он сидит прямо рядом с тобой.",
+      "Проведи 30 секунд, покусывая мочку уха партнёра и шепча ему что-то приятное.",
+      "Сними с партнёра одну деталь одежды (носок, ремень и т.д.), используя только зубы.",
+      "Проведи следующие 2 раунда, сидя на коленях у партнёра.",
+      "Найди эрогенную зону партнёра (кроме гениталий) и нежно поглаживай её в течение 1 минуты.",
+      "Прошепчи партнёру на ухо самую грязную фразу, которую ты знаешь.",
+      "Сделай партнёру комплимент, который ты никогда ему/ей не говорил(а) раньше.",
+      "Сядь партнёру на колени и целуй его/её в шею, пока он/она не попросит остановиться.",
+      "Медленно разденься до нижнего белья под взглядом партнёра, не отводя глаз.",
+      "Возьми руку партнёра и проведи ею по своему телу там, где хочешь, чтобы он/она тебя касался(ась).",
+      "Встань на колени перед партнёром и страстно поцелуй его/её в живот или внутреннюю сторону бедра.",
+      "Признайся партнёру в самой смелой вещи, которую ты хотел(а) бы попробовать в постели, и опиши это в деталях.",
+      "Позволь партнёру завязать тебе глаза и делать с твоим телом всё, что он/она захочет, в течение 2 минут (в рамках правил).",
+      "Станцуй для партнёра эротический танец, снимая с себя одежду по одной вещи.",
+      "Сделай партнёру эротический массаж всего тела (можно через одежду) в течение 3 минут.",
+      "Прошепчи партнёру на ухо, что именно ты хочешь, чтобы он/она сделал(а) с тобой сегодня ночью — в самых откровенных подробностях.",
+      "Поцелуй партнёра так страстно, чтобы у вас обоих перехватило дыхание, и не останавливайся, пока он/она не отстранится."
+    ];
+
+    let isProcessing = false;
+    let waitingForContinue = false;
+    let hotLevel = 0;
+
+    const setupScreen = document.getElementById('setup');
+    const gameScreen = document.getElementById('game');
+    const coinIcon = document.getElementById('coin-icon');
+    const coinHint = document.getElementById('coin-hint');
+    const flipBtn = document.getElementById('flip-btn');
+    const cardTypeEl = document.getElementById('card-type');
+    const cardTextEl = document.getElementById('card-text');
+    const cardArea = document.getElementById('card-area');
+    const hotBtn = document.getElementById('hot-btn');
+
+    function openRules() { document.getElementById('rules-modal').classList.add('open'); }
+    function closeRules() { document.getElementById('rules-modal').classList.remove('open'); }
+
+    function startGame() {
+      setupScreen.style.display = 'none';
+      gameScreen.classList.add('active');
+      resetCard();
+    }
+
+    function resetCard() {
+      waitingForContinue = false;
+      isProcessing = false;
+      hotLevel = 0;
+      cardTypeEl.style.display = 'none';
+      cardTextEl.textContent = 'Нажмите «Бросить фишку», чтобы узнать свою судьбу...';
+      cardTextEl.classList.add('placeholder');
+      coinIcon.textContent = '🪙';
+      coinIcon.style.transform = 'rotate(0deg)';
+      coinIcon.classList.remove('clickable');
+      coinIcon.onclick = null;
+      coinHint.textContent = '';
+      flipBtn.disabled = false;
+      flipBtn.style.display = 'inline-block';
+      hotBtn.style.display = 'none';
+      hotBtn.textContent = '🥵 Накалилось';
+      cardArea.classList.remove('hot');
+      document.querySelectorAll('.steam').forEach(s => s.remove());
+    }
+
+    function flipCoin() {
+      if (isProcessing || waitingForContinue) return;
+      isProcessing = true;
+      flipBtn.disabled = true;
+      flipBtn.style.display = 'none';
+      cardTypeEl.style.display = 'none';
+      cardTextEl.textContent = 'Фишка крутится...';
+      cardTextEl.classList.add('placeholder');
+      
+      let spins = 0;
+      const spinInterval = setInterval(() => {
+        coinIcon.style.transform = `rotate(${spins * 180}deg)`;
+        coinIcon.textContent = spins % 2 === 0 ? '🪙' : '🎲';
+        spins++;
+      }, 100);
+
+      setTimeout(() => {
+        clearInterval(spinInterval);
+        coinIcon.style.transform = 'rotate(0deg)';
+        const isTruth = Math.random() < 0.5;
+        
+        if (isTruth) {
+          coinIcon.textContent = '💬';
+          showCard('truth');
+        } else {
+          coinIcon.textContent = '🔥';
+          showCard('punishment');
+        }
+      }, 1000);
+    }
+
+    function showCard(type) {
+      cardTextEl.classList.remove('placeholder');
+      cardTypeEl.style.display = 'inline-block';
+      
+      if (type === 'truth') {
+        cardTypeEl.textContent = 'Правда';
+        cardTypeEl.className = 'card-type type-truth';
+        const randomIndex = Math.floor(Math.random() * truthCards.length);
+        cardTextEl.textContent = truthCards[randomIndex];
+      } else {
+        cardTypeEl.textContent = 'Наказание';
+        cardTypeEl.className = 'card-type type-punish';
+        const randomIndex = Math.floor(Math.random() * punishmentCards.length);
+        cardTextEl.textContent = punishmentCards[randomIndex];
+      }
+
+      flipBtn.style.display = 'none';
+      hotBtn.style.display = 'inline-block';
+      
+      isProcessing = false;
+      waitingForContinue = true;
+
+      coinIcon.classList.add('clickable');
+      coinHint.textContent = 'Нажми на смайлик, когда закончишь';
+      coinIcon.onclick = continueGame;
+    }
+
+    function makeHot() {
+      if (!waitingForContinue) return;
+      hotLevel++;
+      cardArea.classList.add('hot');
+      
+      if (hotLevel === 1) hotBtn.textContent = '🔥 Очень горячо!';
+      else if (hotLevel === 2) hotBtn.textContent = '🌋 Плавится!';
+      else hotBtn.textContent = '💥 Уже кипит!';
+
+      const steamEmojis = ['💨', '♨️', '🌫️', '💭', '☁️'];
+      const count = hotLevel >= 3 ? 6 : 3;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => createSteam(steamEmojis), i * 120);
+      }
+    }
+
+    function createSteam(emojis) {
+      const steam = document.createElement('div');
+      steam.className = 'steam';
+      steam.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      steam.style.left = (10 + Math.random() * 80) + '%';
+      steam.style.bottom = '5%';
+      steam.style.fontSize = (1.5 + Math.random() * 1.5) + 'rem';
+      cardArea.appendChild(steam);
+      setTimeout(() => steam.remove(), 3000);
+    }
+
+    function continueGame() {
+      if (!waitingForContinue) return;
+      waitingForContinue = false;
+      coinIcon.onclick = null;
+      coinIcon.classList.remove('clickable');
+      coinHint.textContent = '';
+
+      cardArea.classList.remove('hot');
+      document.querySelectorAll('.steam').forEach(s => s.remove());
+      hotLevel = 0;
+      hotBtn.textContent = '🥵 Накалилось';
+
+      cardTypeEl.style.display = 'none';
+      cardTextEl.textContent = 'Фишка крутится...';
+      cardTextEl.classList.add('placeholder');
+      flipBtn.style.display = 'none';
+      hotBtn.style.display = 'none';
+
+      flipCoin();
+    }
+
+    document.getElementById('rules-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeRules();
+    });
+  </script>
+</body>
+</html>
